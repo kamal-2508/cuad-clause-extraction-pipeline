@@ -1,0 +1,8 @@
+venv/
+__pycache__/
+*.pyc
+CUAD_v1/
+outputs/*.csv
+outputs/*.json
+.DS_Store
+run_log.txt
