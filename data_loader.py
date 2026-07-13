@@ -1,7 +1,4 @@
-"""
-Loads the CUAD dataset metadata and selects a reproducible subset of
-50 contracts (PDF file paths) to run the pipeline on.
-"""
+"""Samples a reproducible subset of CUAD contracts (PDF file paths) to run the pipeline on."""
 
 import glob
 import os
@@ -14,17 +11,11 @@ from config import PDF_DIR, MASTER_CLAUSES_CSV, NUM_CONTRACTS, RANDOM_SEED
 
 
 def _list_all_pdfs() -> List[str]:
-    """Recursively find all PDF contracts under PDF_DIR
-    (CUAD organizes PDFs into category subfolders)."""
     pattern = os.path.join(PDF_DIR, "**", "*.pdf")
     return sorted(glob.glob(pattern, recursive=True))
 
 
 def load_contract_sample(n: int = NUM_CONTRACTS, seed: int = RANDOM_SEED) -> List[Dict]:
-    """Return a reproducible random sample of n contracts as a list of dicts
-    with at least: contract_id, pdf_path. If master_clauses.csv is present,
-    also attaches the CUAD ground-truth clause text for reference/evaluation.
-    """
     all_pdfs = _list_all_pdfs()
     if not all_pdfs:
         raise FileNotFoundError(
@@ -38,7 +29,6 @@ def load_contract_sample(n: int = NUM_CONTRACTS, seed: int = RANDOM_SEED) -> Lis
     ground_truth = {}
     if os.path.exists(MASTER_CLAUSES_CSV):
         df = pd.read_csv(MASTER_CLAUSES_CSV)
-        # master_clauses.csv has one row per contract, "Filename" matches PDF stem
         df["_key"] = df["Filename"].astype(str).str.replace(".pdf", "", regex=False)
         ground_truth = df.set_index("_key").to_dict(orient="index")
 

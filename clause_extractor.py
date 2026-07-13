@@ -1,17 +1,9 @@
 """
-Part A: LLM-powered clause extraction.
-
-For each target clause type (termination, confidentiality, liability) we:
-  1. Pre-filter the contract to the most relevant text chunks (keyword search),
-     so we don't have to feed the whole contract to the LLM every time.
-  2. Ask the LLM to return the clause verbatim (or "NOT_FOUND") plus a
-     one-line plain-English explanation, as strict JSON.
-
-Few-shot examples are included in the system prompt to stabilize the
-output format and improve extraction accuracy (bonus requirement).
+Part A: LLM-powered clause extraction (termination, confidentiality, liability).
+Few-shot examples stabilize output format and improve extraction accuracy.
 """
 
-from typing import Dict, List
+from typing import Dict
 
 from config import CLAUSE_KEYWORDS
 from llm_client import call_llm_json
@@ -83,7 +75,6 @@ Here are examples of the expected input/output format:
 
 
 def extract_clause(contract_text: str, clause_key: str) -> Dict[str, str]:
-    """Extract a single clause type from a contract."""
     clause_label, clause_focus = CLAUSE_PROMPTS[clause_key]
     keywords = CLAUSE_KEYWORDS[clause_key]
 
@@ -102,7 +93,6 @@ def extract_clause(contract_text: str, clause_key: str) -> Dict[str, str]:
 
 
 def extract_all_clauses(contract_text: str) -> Dict[str, Dict[str, str]]:
-    """Run extraction for all three target clause types."""
     return {
         clause_key: extract_clause(contract_text, clause_key)
         for clause_key in CLAUSE_PROMPTS

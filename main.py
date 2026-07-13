@@ -89,11 +89,9 @@ def main():
             }
         results.append(result)
 
-    # Write JSON (full detail, including explanations)
     with open(OUTPUT_JSON, "w") as f:
         json.dump(results, f, indent=2)
 
-    # Write CSV (matches the deliverable spec exactly)
     df = pd.DataFrame(results)[[
         "contract_id", "summary", "termination_clause",
         "confidentiality_clause", "liability_clause",

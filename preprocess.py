@@ -21,7 +21,6 @@ def normalize_text(text: str) -> str:
     # but keep real paragraph breaks (blank line) intact.
     text = re.sub(r"(?<![.\n:;])\n(?!\n)", " ", text)
 
-    # Normalize whitespace
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
 
@@ -63,6 +62,5 @@ def find_relevant_chunks(chunks: List[str], keywords: List[str], max_chunks: int
     scored.sort(key=lambda x: x[0], reverse=True)
     top = [c for _, c in scored[:max_chunks]]
 
-    # Fallback: if no keyword hits anywhere, just use the first chunk
-    # (better than returning nothing).
+    # Fallback to the first chunk if no keyword hits anywhere
     return top if top else chunks[:1]

@@ -30,7 +30,6 @@ def extract_text_pypdf2(pdf_path: str) -> str:
 
 
 def extract_text(pdf_path: str) -> str:
-    """Extract text from a single PDF, trying pdfplumber then PyPDF2."""
     try:
         text = extract_text_pdfplumber(pdf_path)
         if text.strip():

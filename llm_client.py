@@ -3,7 +3,7 @@ Thin wrapper around a local Ollama model.
 
 Requires Ollama running locally (https://ollama.com) with a model pulled, e.g.:
     ollama pull llama3.1:8b
-    ollama serve   # usually already running as a background service
+    ollama serve
 """
 
 import json
@@ -20,7 +20,6 @@ _client = ollama.Client(host=OLLAMA_HOST)
 
 
 def call_llm(system_prompt: str, user_prompt: str) -> str:
-    """Send a prompt to the local model and return the raw text response."""
     last_err = None
     for attempt in range(1, LLM_MAX_RETRIES + 1):
         try:
@@ -41,11 +40,10 @@ def call_llm(system_prompt: str, user_prompt: str) -> str:
 
 
 def call_llm_json(system_prompt: str, user_prompt: str) -> dict:
-    """Call the LLM and parse its response as JSON. Handles cases where the
-    model wraps JSON in markdown code fences or adds stray text."""
+    """Call the LLM and parse its response as JSON, tolerating markdown
+    fences or extra text/objects the model may add around the JSON."""
     raw = call_llm(system_prompt, user_prompt)
 
-    # Strip markdown code fences if present
     cleaned = raw.strip()
     if cleaned.startswith("```"):
         cleaned = cleaned.strip("`")
@@ -53,10 +51,6 @@ def call_llm_json(system_prompt: str, user_prompt: str) -> dict:
         if cleaned.lower().startswith("json"):
             cleaned = cleaned[4:]
 
-# Try to isolate the first {...} block if there's extra prose/multiple
-    # JSON objects around it. Using raw_decode instead of naive brace-finding
-    # so we correctly grab just the FIRST object even if the model kept
-    # talking and emitted more JSON after it.
     try:
         return json.loads(cleaned)
     except json.JSONDecodeError:
